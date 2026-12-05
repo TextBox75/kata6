@@ -1,8 +1,8 @@
 package software.ulpgc.katas.infrastructure.dialects;
 
-import software.ulpgc.katas.infrastructure.SqlPersonStore;
+import software.ulpgc.katas.infrastructure.SqlSongStore;
 
-public class MySqlDialect implements SqlPersonStore.SqlDialect {
+public class MySqlDialect implements SqlSongStore.SqlDialect {
 
     private static final String CREATE_TABLE = """
             CREATE TABLE IF NOT EXISTS people (
@@ -28,12 +28,12 @@ public class MySqlDialect implements SqlPersonStore.SqlDialect {
     }
 
     @Override
-    public String insertPerson() {
+    public String insertSong() {
         return INSERT_PERSON;
     }
 
     @Override
-    public String deletePerson() {
+    public String deleteSong() {
         return DELETE_PERSON;
     }
 }
