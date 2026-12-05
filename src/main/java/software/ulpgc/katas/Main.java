@@ -15,7 +15,7 @@ public class Main {
         Files.createDirectories(Path.of("db", "sqlite"));
         String url = "jdbc:sqlite:db/sqlite/miapp.db";
 
-        SqlScript.run(url, "./res/script.sql");
+        SqlScript.run(url, "/script.sql");
 
         try (SongStore store = new SqlSongStore(url, new SqliteDialect())) {
             store.loadAll().forEach(System.out::println);

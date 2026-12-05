@@ -12,8 +12,10 @@ import java.sql.Statement;
 public final class SqlScript {
     public static void run(String url, String resource) throws SQLException, IOException {
         String script = read(resource);
+
         try (Connection connection = DriverManager.getConnection(url);
              Statement statement = connection.createStatement()) {
+
             connection.setAutoCommit(false);
             for (String sql : script.split(";"))
                 if (!sql.isBlank()) statement.execute(sql);
