@@ -60,6 +60,9 @@ public class FileSongStore implements SongStore {
 
     @Override
     public Song load(int id) {
+        for (Song song : loadAll()) {
+            if (song.id() == id) return song;
+        }
         return null;
     }
 
