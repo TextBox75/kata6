@@ -76,11 +76,13 @@ public class FileSongStore implements SongStore {
     @Override
     public void store(List<Song> songs) {
         try {
-            FileOutputStream fos = new FileOutputStream(this.file);
-            fos.write(gson.toJson(songs).getBytes());
-            fos.close();
+            File parent = file.getParentFile();
+            if (parent != null) parent.mkdirs();
+            try (FileOutputStream fos = new FileOutputStream(file)) {
+                fos.write(gson.toJson(songs).getBytes());
+            }
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("No se pudo escribir " + file.getAbsolutePath(), e);
         }
     }
 
