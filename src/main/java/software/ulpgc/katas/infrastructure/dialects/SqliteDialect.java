@@ -1,8 +1,8 @@
 package software.ulpgc.katas.infrastructure.dialects;
 
-import software.ulpgc.katas.infrastructure.SqlCarStore;
+import software.ulpgc.katas.infrastructure.SqlBookStore;
 
-public class SqliteDialect implements SqlCarStore.SqlDialect {
+public class SqliteDialect implements SqlBookStore.SqlDialect {
 
     private static final String CREATE_TABLE = """
             CREATE TABLE IF NOT EXISTS people (
@@ -26,12 +26,12 @@ public class SqliteDialect implements SqlCarStore.SqlDialect {
     }
 
     @Override
-    public String insertCar() {
+    public String insertBook() {
         return INSERT_PERSON;
     }
 
     @Override
-    public String deleteCar() {
+    public String deleteBook() {
         return DELETE_PERSON;
     }
 }

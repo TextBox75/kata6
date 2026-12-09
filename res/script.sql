@@ -1,20 +1,20 @@
-CREATE TABLE IF NOT EXISTS cars (
-                                    id INTEGER PRIMARY KEY,
-                                    brand TEXT NOT NULL,
-                                    model TEXT NOT NULL,
-                                    year INTEGER NOT NULL
+CREATE TABLE IF NOT EXISTS books (
+                                     id INTEGER PRIMARY KEY,
+                                     author TEXT NOT NULL,
+                                     title TEXT NOT NULL,
+                                     year INTEGER NOT NULL
 );
 
-INSERT OR REPLACE INTO cars (id, brand, model, year) VALUES
-    (1,  'Toyota',        'Corolla',     2018),
-    (2,  'Volkswagen',    'Golf',        2015),
-    (3,  'Ford',          'Focus',       2012),
-    (4,  'Seat',          'Ibiza',       2020),
-    (5,  'Renault',       'Clio',        2017),
-    (6,  'BMW',           'Serie 3',     2019),
-    (7,  'Audi',          'A4',          2016),
-    (8,  'Mercedes-Benz', 'Clase A',     2021),
-    (9,  'Honda',         'Civic',       2014),
-    (10, 'Peugeot',       '208',         2022),
-    (11, 'Tesla',         'Model 3',     2023),
-    (12, 'Nissan',        'Qashqai',     2013);
+INSERT OR REPLACE INTO books (id, author, title, year) VALUES
+    (1,  'Gabriel García Márquez', 'Cien años de soledad',        1967),
+    (2,  'Miguel de Cervantes',    'Don Quijote de la Mancha',    1605),
+    (3,  'George Orwell',          '1984',                        1949),
+    (4,  'George Orwell',          'Rebelión en la granja',       1945),
+    (5,  'Jane Austen',            'Orgullo y prejuicio',         1813),
+    (6,  'Franz Kafka',            'La metamorfosis',             1915),
+    (7,  'Antoine de Saint-Exupéry', 'El principito',             1943),
+    (8,  'Mary Shelley',           'Frankenstein',                1818),
+    (9,  'Ray Bradbury',           'Fahrenheit 451',              1953),
+    (10, 'Aldous Huxley',          'Un mundo feliz',              1932),
+    (11, 'Carlos Ruiz Zafón',      'La sombra del viento',        2001),
+    (12, 'Isabel Allende',         'La casa de los espíritus',    1982);
