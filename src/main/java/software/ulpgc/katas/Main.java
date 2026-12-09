@@ -1,9 +1,9 @@
 package software.ulpgc.katas;
 
-import software.ulpgc.katas.architecture.Song;
-import software.ulpgc.katas.architecture.SongStore;
-import software.ulpgc.katas.infrastructure.FileSongStore;
-import software.ulpgc.katas.infrastructure.SqlSongStore;
+import software.ulpgc.katas.architecture.Car;
+import software.ulpgc.katas.architecture.CarStore;
+import software.ulpgc.katas.infrastructure.FileCarStore;
+import software.ulpgc.katas.infrastructure.SqlCarStore;
 import software.ulpgc.katas.infrastructure.SqlScript;
 import software.ulpgc.katas.infrastructure.dialects.SqliteDialect;
 
@@ -21,9 +21,9 @@ public class Main {
 
         SqlScript.run(url, "/script.sql");
 
-        try (SongStore store = new SqlSongStore(url, new SqliteDialect())) {
-            List<Song> songs = store.loadAll();
-            SongStore fileStore = new FileSongStore(new File("out/songs.json"));
+        try (CarStore store = new SqlCarStore(url, new SqliteDialect())) {
+            List<Car> songs = store.loadAll();
+            CarStore fileStore = new FileCarStore(new File("out/cars.json"));
             fileStore.store(songs);
         }
     }

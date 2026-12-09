@@ -1,20 +1,20 @@
-CREATE TABLE IF NOT EXISTS songs (
-                                     id INTEGER PRIMARY KEY,
-                                     artist TEXT NOT NULL,
-                                     title TEXT NOT NULL,
-                                     year INTEGER NOT NULL
+CREATE TABLE IF NOT EXISTS cars (
+                                    id INTEGER PRIMARY KEY,
+                                    brand TEXT NOT NULL,
+                                    model TEXT NOT NULL,
+                                    year INTEGER NOT NULL
 );
 
-INSERT OR REPLACE INTO songs (id, artist, title, year) VALUES
-    (1,  'Queen',            'Bohemian Rhapsody',       1975),
-    (2,  'Led Zeppelin',     'Stairway to Heaven',      1971),
-    (3,  'Pink Floyd',       'Comfortably Numb',        1979),
-    (4,  'The Beatles',      'Hey Jude',                1968),
-    (5,  'The Beatles',      'Let It Be',               1970),
-    (6,  'Nirvana',          'Smells Like Teen Spirit', 1991),
-    (7,  'Michael Jackson',  'Billie Jean',             1982),
-    (8,  'Prince',           'Purple Rain',             1984),
-    (9,  'David Bowie',      'Heroes',                  1977),
-    (10, 'Radiohead',        'Karma Police',            1997),
-    (11, 'Amy Winehouse',    'Rehab',                   2006),
-    (12, 'Daft Punk',        'Get Lucky',               2013);
+INSERT OR REPLACE INTO cars (id, brand, model, year) VALUES
+    (1,  'Toyota',        'Corolla',     2018),
+    (2,  'Volkswagen',    'Golf',        2015),
+    (3,  'Ford',          'Focus',       2012),
+    (4,  'Seat',          'Ibiza',       2020),
+    (5,  'Renault',       'Clio',        2017),
+    (6,  'BMW',           'Serie 3',     2019),
+    (7,  'Audi',          'A4',          2016),
+    (8,  'Mercedes-Benz', 'Clase A',     2021),
+    (9,  'Honda',         'Civic',       2014),
+    (10, 'Peugeot',       '208',         2022),
+    (11, 'Tesla',         'Model 3',     2023),
+    (12, 'Nissan',        'Qashqai',     2013);

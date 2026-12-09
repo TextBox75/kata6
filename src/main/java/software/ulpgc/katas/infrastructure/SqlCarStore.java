@@ -1,48 +1,48 @@
 package software.ulpgc.katas.infrastructure;
 
-import software.ulpgc.katas.architecture.Song;
-import software.ulpgc.katas.architecture.SongStore;
+import software.ulpgc.katas.architecture.Car;
+import software.ulpgc.katas.architecture.CarStore;
 
 import java.io.IOException;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class SqlSongStore implements SongStore {
+public class SqlCarStore implements CarStore {
     private final Connection connection;
     private final Statement statement;
     private final SqlDialect dialect;
     private final PreparedStatement insertStatement;
     private final PreparedStatement deleteStatement;
 
-    public SqlSongStore(String connection, SqlDialect dialect) throws SQLException {
+    public SqlCarStore(String connection, SqlDialect dialect) throws SQLException {
         this.connection = DriverManager.getConnection(connection);
         this.connection.setAutoCommit(false);
         this.statement = this.connection.createStatement();
         this.statement.execute(dialect.createTable());
-        this.insertStatement = this.connection.prepareStatement(dialect.insertSong());
-        this.deleteStatement = this.connection.prepareStatement(dialect.deleteSong());
+        this.insertStatement = this.connection.prepareStatement(dialect.insertCar());
+        this.deleteStatement = this.connection.prepareStatement(dialect.deleteCar());
         this.dialect = dialect;
     }
 
     @Override
-    public List<Song> loadAll() {
+    public List<Car> loadAll() {
         try {
-            return loadFrom(statement.executeQuery(dialect.loadSongs()));
+            return loadFrom(statement.executeQuery(dialect.loadCars()));
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
     }
 
-    private List<Song> loadFrom(ResultSet resultSet) throws SQLException {
-        List<Song> list = new ArrayList<>();
+    private List<Car> loadFrom(ResultSet resultSet) throws SQLException {
+        List<Car> list = new ArrayList<>();
         while (resultSet.next())
-            list.add(toSong(resultSet));
+            list.add(toCar(resultSet));
         return list;
     }
 
-    private Song toSong(ResultSet resultSet) throws SQLException {
-        return new Song(
+    private Car toCar(ResultSet resultSet) throws SQLException {
+        return new Car(
                 resultSet.getInt(1),
                 resultSet.getString(2),
                 resultSet.getString(3),
@@ -51,18 +51,18 @@ public class SqlSongStore implements SongStore {
     }
 
     @Override
-    public Song load(int id) {
+    public Car load(int id) {
         try {
-            return loadFrom(statement.executeQuery(dialect.loadSong(id))).stream().findFirst().orElse(null);
+            return loadFrom(statement.executeQuery(dialect.loadCar(id))).stream().findFirst().orElse(null);
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
     }
 
     @Override
-    public void store(Song song) {
+    public void store(Car Car) {
         try {
-            save(song);
+            save(Car);
             connection.commit();
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -70,20 +70,20 @@ public class SqlSongStore implements SongStore {
     }
 
     @Override
-    public void store(List<Song> songs) {
+    public void store(List<Car> cars) {
         try {
-            for (Song song : songs) save(song);
+            for (Car Car : cars) save(Car);
             connection.commit();
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
     }
 
-    private void save(Song song) throws SQLException {
-        insertStatement.setInt(1, song.id());
-        insertStatement.setString(2, song.artist());
-        insertStatement.setString(3, song.title());
-        insertStatement.setInt(4, song.year());
+    private void save(Car car) throws SQLException {
+        insertStatement.setInt(1, car.id());
+        insertStatement.setString(2, car.brand());
+        insertStatement.setString(3, car.model());
+        insertStatement.setInt(4, car.year());
         insertStatement.execute();
     }
 
@@ -101,13 +101,13 @@ public class SqlSongStore implements SongStore {
     
     public interface SqlDialect {
         String createTable();
-        String insertSong();
-        String deleteSong();
-        default String loadSong(int id) {
-            return loadSongs() + " WHERE id = " + id;
+        String insertCar();
+        String deleteCar();
+        default String loadCar(int id) {
+            return loadCars() + " WHERE id = " + id;
         }
-        default String loadSongs() {
-            return "SELECT * FROM songs";
+        default String loadCars() {
+            return "SELECT * FROM Cars";
         };
     } 
 }
