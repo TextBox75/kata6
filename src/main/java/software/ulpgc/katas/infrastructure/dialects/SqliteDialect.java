@@ -5,20 +5,24 @@ import software.ulpgc.katas.infrastructure.SqlCarStore;
 public class SqliteDialect implements SqlCarStore.SqlDialect {
 
     private static final String CREATE_TABLE = """
-            CREATE TABLE IF NOT EXISTS people (
+            CREATE TABLE IF NOT EXISTS cars (
                 id INTEGER PRIMARY KEY,
-                name TEXT NOT NULL,
-                birthday INTEGER
-            );            
+                brand TEXT NOT NULL,
+                model TEXT NOT NULL,
+                year INTEGER NOT NULL
+            );
             """;
-    private static final String INSERT_PERSON = """            
-            INSERT INTO people (id, name, birthday) VALUES\s
-                (?, ?, ?)
-            ON CONFLICT(id) DO UPDATE SET\s
-                name = excluded.name,
-                birthday = excluded.birthday;""";
 
-    private static final String DELETE_PERSON = "DELETE FROM people WHERE id = ?;";
+    private static final String INSERT_CAR = """
+            INSERT INTO cars (id, brand, model, year) VALUES
+                (?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                brand = excluded.brand,
+                model = excluded.model,
+                year = excluded.year;
+            """;
+
+    private static final String DELETE_CAR = "DELETE FROM cars WHERE id = ?;";
 
     @Override
     public String createTable() {
@@ -27,11 +31,11 @@ public class SqliteDialect implements SqlCarStore.SqlDialect {
 
     @Override
     public String insertCar() {
-        return INSERT_PERSON;
+        return INSERT_CAR;
     }
 
     @Override
     public String deleteCar() {
-        return DELETE_PERSON;
+        return DELETE_CAR;
     }
 }

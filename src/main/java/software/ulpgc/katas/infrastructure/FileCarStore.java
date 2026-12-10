@@ -23,6 +23,7 @@ public class FileCarStore implements CarStore {
 
     @Override
     public List<Car> loadAll() {
+        if (!file.exists()) return new ArrayList<>();
         try (FileInputStream is = new FileInputStream(file)) {
             return loadAll(is);
         } catch (IOException e) {
