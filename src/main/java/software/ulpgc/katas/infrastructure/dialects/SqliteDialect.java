@@ -5,20 +5,24 @@ import software.ulpgc.katas.infrastructure.SqlBookStore;
 public class SqliteDialect implements SqlBookStore.SqlDialect {
 
     private static final String CREATE_TABLE = """
-            CREATE TABLE IF NOT EXISTS people (
+            CREATE TABLE IF NOT EXISTS books (
                 id INTEGER PRIMARY KEY,
-                name TEXT NOT NULL,
-                birthday INTEGER
-            );            
+                author TEXT NOT NULL,
+                title TEXT NOT NULL,
+                year INTEGER NOT NULL
+            );
             """;
-    private static final String INSERT_PERSON = """            
-            INSERT INTO people (id, name, birthday) VALUES\s
-                (?, ?, ?)
-            ON CONFLICT(id) DO UPDATE SET\s
-                name = excluded.name,
-                birthday = excluded.birthday;""";
 
-    private static final String DELETE_PERSON = "DELETE FROM people WHERE id = ?;";
+    private static final String INSERT_BOOK = """
+            INSERT INTO books (id, author, title, year) VALUES
+                (?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                author = excluded.author,
+                title = excluded.title,
+                year = excluded.year;
+            """;
+
+    private static final String DELETE_BOOK = "DELETE FROM books WHERE id = ?;";
 
     @Override
     public String createTable() {
@@ -27,11 +31,11 @@ public class SqliteDialect implements SqlBookStore.SqlDialect {
 
     @Override
     public String insertBook() {
-        return INSERT_PERSON;
+        return INSERT_BOOK;
     }
 
     @Override
     public String deleteBook() {
-        return DELETE_PERSON;
+        return DELETE_BOOK;
     }
 }

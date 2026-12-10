@@ -23,6 +23,7 @@ public class FileBookStore implements BookStore {
 
     @Override
     public List<Book> loadAll() {
+        if (!file.exists()) return new ArrayList<>();
         try (FileInputStream is = new FileInputStream(file)) {
             return loadAll(is);
         } catch (IOException e) {
