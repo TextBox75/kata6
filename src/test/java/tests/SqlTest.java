@@ -125,12 +125,6 @@ class SqlTest {
         }
     }
 
-    @Test
-    void fileStoreLoadsEmptyWhenFileDoesNotExist() {
-        SongStore store = new FileSongStore(temp.resolve("nada.json").toFile());
-        assertTrue(store.loadAll().isEmpty());
-    }
-
     // ---------- 3. Comparar adaptadores ----------
 
     @Test

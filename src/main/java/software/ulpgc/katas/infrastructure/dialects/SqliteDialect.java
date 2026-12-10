@@ -5,20 +5,24 @@ import software.ulpgc.katas.infrastructure.SqlSongStore;
 public class SqliteDialect implements SqlSongStore.SqlDialect {
 
     private static final String CREATE_TABLE = """
-            CREATE TABLE IF NOT EXISTS people (
+            CREATE TABLE IF NOT EXISTS songs (
                 id INTEGER PRIMARY KEY,
-                name TEXT NOT NULL,
-                birthday INTEGER
-            );            
+                artist TEXT NOT NULL,
+                title TEXT NOT NULL,
+                year INTEGER NOT NULL
+            );
             """;
-    private static final String INSERT_PERSON = """            
-            INSERT INTO people (id, name, birthday) VALUES\s
-                (?, ?, ?)
-            ON CONFLICT(id) DO UPDATE SET\s
-                name = excluded.name,
-                birthday = excluded.birthday;""";
 
-    private static final String DELETE_PERSON = "DELETE FROM people WHERE id = ?;";
+    private static final String INSERT_SONG = """
+            INSERT INTO songs (id, artist, title, year) VALUES
+                (?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                artist = excluded.artist,
+                title = excluded.title,
+                year = excluded.year;
+            """;
+
+    private static final String DELETE_SONG = "DELETE FROM songs WHERE id = ?;";
 
     @Override
     public String createTable() {
@@ -27,11 +31,11 @@ public class SqliteDialect implements SqlSongStore.SqlDialect {
 
     @Override
     public String insertSong() {
-        return INSERT_PERSON;
+        return INSERT_SONG;
     }
 
     @Override
     public String deleteSong() {
-        return DELETE_PERSON;
+        return DELETE_SONG;
     }
 }

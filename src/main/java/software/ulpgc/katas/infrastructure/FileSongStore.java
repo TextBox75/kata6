@@ -23,6 +23,7 @@ public class FileSongStore implements SongStore {
 
     @Override
     public List<Song> loadAll() {
+        if (!file.exists()) return new ArrayList<>();
         try (FileInputStream is = new FileInputStream(file)) {
             return loadAll(is);
         } catch (IOException e) {
