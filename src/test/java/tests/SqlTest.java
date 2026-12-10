@@ -2,6 +2,7 @@ package tests;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.sqlite.SQLiteConfig;
 import software.ulpgc.katas.architecture.Song;
 import software.ulpgc.katas.architecture.SongStore;
 import software.ulpgc.katas.infrastructure.FileSongStore;
@@ -23,8 +24,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SqlTest {
-
-    // Tabla que crea script.sql. Cámbiala si usas otra entidad (cars, books...).
     private static final String TABLE = "songs";
 
     private static final List<Song> SONGS = List.of(
@@ -123,6 +122,27 @@ class SqlTest {
         try (SongStore store = new SqlSongStore(sqliteUrl(), new SqliteDialect())) {
             assertTrue(store.loadAll().isEmpty());
         }
+    }
+
+    @Test
+    void deletedDatabaseIsRecreatedEmpty() throws Exception {
+        Path db = temp.resolve("test.db");
+        try (SongStore store = new SqlSongStore(sqliteUrl(), new SqliteDialect())) {
+            store.store(SONGS);
+        }
+        Files.delete(db);
+
+        try (SongStore store = new SqlSongStore(sqliteUrl(), new SqliteDialect())) {
+            assertTrue(store.loadAll().isEmpty());
+        }
+    }
+
+    @Test
+    void readOnlyConnectionFailsWhenDatabaseIsMissing() {
+        SQLiteConfig config = new SQLiteConfig();
+        config.setReadOnly(true);
+        assertThrows(SQLException.class,
+                () -> DriverManager.getConnection(sqliteUrl(), config.toProperties()));
     }
 
     // ---------- 3. Comparar adaptadores ----------
