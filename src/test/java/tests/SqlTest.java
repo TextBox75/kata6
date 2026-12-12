@@ -7,7 +7,6 @@ import software.ulpgc.katas.architecture.Car;
 import software.ulpgc.katas.architecture.CarStore;
 import software.ulpgc.katas.infrastructure.FileCarStore;
 import software.ulpgc.katas.infrastructure.SqlCarStore;
-import software.ulpgc.katas.infrastructure.SqlScript;
 import software.ulpgc.katas.infrastructure.dialects.SqliteDialect;
 
 import java.io.File;
