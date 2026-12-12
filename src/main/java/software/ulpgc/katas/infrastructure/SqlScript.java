@@ -3,7 +3,6 @@ package software.ulpgc.katas.infrastructure;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -27,7 +26,7 @@ public final class SqlScript {
         try (InputStream in = SqlScript.class.getResourceAsStream(resource)) {
             if (in == null)
                 throw new FileNotFoundException("Script no encontrado: " + resource);
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            return new String(in.readAllBytes());
         }
     }
 }
