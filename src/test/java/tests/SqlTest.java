@@ -6,7 +6,6 @@ import org.sqlite.SQLiteConfig;
 import software.ulpgc.katas.architecture.Book;
 import software.ulpgc.katas.architecture.BookStore;
 import software.ulpgc.katas.infrastructure.FileBookStore;
-import software.ulpgc.katas.infrastructure.SqlScript;
 import software.ulpgc.katas.infrastructure.SqlBookStore;
 import software.ulpgc.katas.infrastructure.dialects.SqliteDialect;
 
