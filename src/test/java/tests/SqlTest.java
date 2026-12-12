@@ -6,7 +6,6 @@ import org.sqlite.SQLiteConfig;
 import software.ulpgc.katas.architecture.Song;
 import software.ulpgc.katas.architecture.SongStore;
 import software.ulpgc.katas.infrastructure.FileSongStore;
-import software.ulpgc.katas.infrastructure.SqlScript;
 import software.ulpgc.katas.infrastructure.SqlSongStore;
 import software.ulpgc.katas.infrastructure.dialects.SqliteDialect;
 

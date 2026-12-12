@@ -88,5 +88,5 @@ public class FileSongStore implements SongStore {
     }
 
     @Override
-    public void close() throws IOException { }
+    public void close() { }
 }
