@@ -10,21 +10,15 @@ import software.ulpgc.katas.infrastructure.SqlSongStore;
 import software.ulpgc.katas.infrastructure.dialects.SqliteDialect;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class SqlTest {
-    private static final String TABLE = "songs";
-
     private static final List<Song> SONGS = List.of(
             new Song(1, "Queen", "Bohemian Rhapsody", 1975),
             new Song(2, "The Beatles", "Hey Jude", 1968),
@@ -39,26 +33,6 @@ class SqlTest {
     }
 
     // ---------- 1. Ejecutar la consulta contra la base ----------
-
-    @Test
-    void scriptCreatesTableWithData() throws Exception {
-        SqlScript.run(sqliteUrl(), "/script.sql");
-
-        try (Connection c = DriverManager.getConnection(sqliteUrl());
-             Statement s = c.createStatement();
-             ResultSet rs = s.executeQuery("SELECT COUNT(*) FROM " + TABLE)) {
-            assertTrue(rs.next());
-            assertTrue(rs.getInt(1) > 0, "El script debe insertar filas");
-        }
-    }
-
-    @Test
-    void scriptIsIdempotent() throws Exception {
-        SqlScript.run(sqliteUrl(), "/script.sql");
-        int first = count();
-        SqlScript.run(sqliteUrl(), "/script.sql");
-        assertEquals(first, count());
-    }
 
     @Test
     void sqliteStoreSavesAndLoadsAll() throws Exception {
@@ -101,13 +75,6 @@ class SqlTest {
         String url = "jdbc:sqlite:" + temp.resolve("no-existe").resolve("x.db");
         assertThrows(SQLException.class,
                 () -> new SqlSongStore(url, new SqliteDialect()));
-    }
-
-    @Test
-    void scriptFailsClearlyWhenResourceDoesNotExist() {
-        FileNotFoundException e = assertThrows(FileNotFoundException.class,
-                () -> SqlScript.run(sqliteUrl(), "/no-existe.sql"));
-        assertTrue(e.getMessage().contains("no-existe.sql"));
     }
 
     @Test
@@ -174,16 +141,5 @@ class SqlTest {
         store.store(SONGS.get(0));
         store.store(SONGS.get(1));
         assertEquals(SONGS.subList(0, 2), store.loadAll());
-    }
-
-    // ---------- auxiliar ----------
-
-    private int count() throws SQLException {
-        try (Connection c = DriverManager.getConnection(sqliteUrl());
-             Statement s = c.createStatement();
-             ResultSet rs = s.executeQuery("SELECT COUNT(*) FROM " + TABLE)) {
-            rs.next();
-            return rs.getInt(1);
-        }
     }
 }

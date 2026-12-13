@@ -25,11 +25,12 @@ El objetivo de esta kata es sustituir el origen de datos de una aplicación por 
 
    `Main` realiza estos pasos:
     1. Crea la carpeta `db/sqlite` si no existe.
-    2. Ejecuta `script.sql` (recurso del proyecto) para crear la tabla y cargar los datos de ejemplo en `db/sqlite/miapp.db`.
-    3. Lee todas las entidades desde SQLite mediante `SqlSongStore`.
-    4. Las guarda en `data/songs.json` mediante `FileSongStore`.
+    2. Abre `SqlSongStore` sobre `db/sqlite/miapp.db`. Al construirse, el dialecto crea la tabla `songs` si no existe.
+    3. Guarda las canciones de ejemplo con una única llamada a `store(List)`. El `INSERT` del dialecto actualiza si el `id` ya existe, así que ejecutar el programa varias veces no duplica filas.
+    4. Lee todas las canciones desde SQLite con `loadAll()`.
+    5. Las guarda en `out/songs.json` mediante `FileSongStore`.
 
-   El resultado visible es el fichero `data/songs.json` generado, que puede compararse con el contenido de la tabla SQLite.
+   El resultado visible es el fichero `out/songs.json` generado, que puede compararse con el contenido de la tabla SQLite.
 
 4. **Ejecutar los tests:**
    ```bash
@@ -59,59 +60,55 @@ SQLite no necesita instalar ningún servidor: el driver abre directamente el fic
 | `SongStore` | `architecture` | **Puerto de salida**: `loadAll`, `load`, `store` y `close`. |
 | `SqlSongStore` | `infrastructure` | **Adaptador SQLite/SQL**: gestiona conexión, `PreparedStatement`, mapeo de fila a objeto y cierre de recursos. |
 | `SqlSongStore.SqlDialect` | `infrastructure` | Interfaz que encapsula las diferencias de SQL entre bases de datos. |
-| `SqliteDialect` / `MySqlDialect` | `infrastructure.dialects` | Dialectos concretos (tipos de columna y sintaxis de «insertar o actualizar»). |
+| `SqliteDialect` | `infrastructure.dialects` | Dialectos concretos (creación de la tabla, tipos de columna y sintaxis de «insertar o actualizar»). |
 | `FileSongStore` | `infrastructure` | **Segundo adaptador**: persiste las entidades en un fichero JSON con Gson. |
-| `SqlScript` | `infrastructure` | Ejecuta `script.sql` para crear la tabla y cargar los datos iniciales. |
-| `Main` | raíz | Compone los adaptadores y ejecuta el caso de uso. |
+| `Main` | raíz | Compone los adaptadores, carga los datos de ejemplo y ejecuta el caso de uso. |
 
 **Estructura del proyecto:**
 - `src/main/java/`: código fuente (puerto, adaptadores y `Main`).
-- `src/main/resources/script.sql`: script SQL que crea la tabla y la rellena. Es idempotente (`IF NOT EXISTS` e `INSERT OR REPLACE`).
-- `src/test/java/`: tests de verificación con JUnit 5.
+- `src/test/java/`: tests de verificación con JUnit 5 (`SqlTest`).
 - `docker-compose.yaml`: MySQL y Adminer (opcional).
 - `db/sqlite/`: carpeta donde se genera la base SQLite (no se versiona).
-- `data/`: carpeta donde se genera el JSON (no se versiona).
+- `out/`: carpeta donde se genera el JSON (no se versiona).
 
 **Decisiones de diseño:**
 - `ResultSet` nunca sale del adaptador: se convierte a `Song` dentro de `SqlSongStore`.
 - Las consultas usan `PreparedStatement` con parámetros, sin concatenar valores.
+- `SqlSongStore` es la única clase que toca la base de datos: crea la tabla y escribe los datos. Los datos de ejemplo no se cargan con SQL aparte, sino con una llamada a `store(List)` desde `Main`.
 - Los errores se propagan con mensajes que incluyen la ruta o la causa; no se devuelven listas vacías para ocultar fallos (solo se devuelve vacía la lectura de un fichero JSON que aún no existe, que es el estado inicial normal).
+- `FileSongStore` no guarda ningún recurso abierto entre llamadas: cada lectura abre y cierra su propio stream.
 - Para sustituir SQLite por otro almacenamiento basta con implementar `SongStore` y cambiar la línea del `Main` donde se construye el adaptador.
 
 ---
 
 ### Estructura de la entrega y repeticiones de la kata
 
-Para cumplir con la dinámica de repetición deliberada, la kata se ha repetido **3 veces** con la misma estructura (conexión, consulta, mapeo de fila, puerto de salida y uso desde `main`), cambiando solo el dominio de datos y una consulta simple:
+Para cumplir con la dinámica de repetición deliberada, la kata se ha repetido **3 veces** con la misma estructura (conexión, consulta, mapeo de fila, puerto de salida y uso desde `main`). La única variación entre repeticiones es el dominio de datos (entidad, tabla y datos de ejemplo):
 
 - **Rama `master` (versión final evaluable — Canciones):**
-  Entidad `Song(id, artist, title, year)`. Variación: consulta parametrizada por artista.
+  Entidad `Song(id, artist, title, year)`.
 
-- **Rama `<nombre-rama-2>` (segunda repetición — Coches):**
-  Entidad `Car(id, brand, model, year)`. Variación: consulta parametrizada por marca.
+- **Rama `Car` (segunda repetición — Coches):**
+  Entidad `Car(id, brand, model, year)`.
 
-- **Rama `<nombre-rama-3>` (tercera repetición — Libros):**
-  Entidad `Book(id, author, title, year)`. Variación: consulta parametrizada por autor.
+- **Rama `Book` (tercera repetición — Libros):**
+  Entidad `Book(id, author, title, year)`.
 
 ---
 
 ### Enlace al vídeo explicativo
 
-<enlace-al-video> (duración máxima: 7 minutos)
+https://www.youtube.com/watch?v=Fyo4V3rrcZ0
 
 ---
 
 ### Verificación
 
-La verificación automatizada está en `src/test/java/.../VerificationTest.java` y se ejecuta con `mvn test`. Cubre las verificaciones del enunciado:
+La verificación automatizada está en `src/test/java/tests/SqlTest.java` y se ejecuta con `mvn test`. Cubre las verificaciones del enunciado:
 
 | Verificación esperada | Evidencia |
 |:----------------------|:----------|
-| Ejecutar la consulta contra la base incluida | Tests que ejecutan `script.sql`, comprueban que la tabla tiene filas, que el script es idempotente y que `loadAll`, `load(id)` y la actualización por `id` funcionan. |
-| Borrar o renombrar la base y verificar el error | Si la **carpeta** de la base no existe, la conexión lanza `SQLException`. Si el script no se encuentra, se lanza `FileNotFoundException` con el nombre del recurso. Si se renombra el fichero `.db`, SQLite lo recrea **vacío** (no falla), y un test lo comprueba. |
-| Comparar el adaptador SQLite y el de fichero | Test que guarda los mismos datos con ambos adaptadores y comprueba que `loadAll` y `load(id)` devuelven lo mismo, incluido `null` para un `id` inexistente. |
-| Comprobar que el repositorio contiene todo lo necesario | Tests que comprueban que `script.sql` está en el classpath y que existen `pom.xml`, `.gitignore` y `README.md`. |
-
-Los tests usan carpetas temporales (`@TempDir`), por lo que no modifican `db/sqlite/miapp.db` ni `data/songs.json`.
-
-La demostración en ejecución real (resultado de `Main` y caso de fallo controlado) se muestra además en el vídeo explicativo.
+| Ejecutar la consulta contra la base | Tests que guardan canciones en SQLite y comprueban `loadAll`, `load(id)`, `null` para un `id` inexistente y la actualización por `id` sin duplicar filas. |
+| Borrar o renombrar la base y verificar el error | Si la **carpeta** de la base no existe, la conexión lanza `SQLException`. En modo solo lectura, abrir una base inexistente también lanza `SQLException`. Si se borra o renombra el fichero `.db`, SQLite crea uno nuevo **vacío** (no falla), y dos tests lo comprueban. |
+| Comparar el adaptador SQLite y el de fichero | Test que guarda los mismos datos con ambos adaptadores y comprueba que `loadAll` y `load(id)` devuelven lo mismo, incluido `null` para un `id` inexistente. Otros tests comprueban que `FileSongStore` crea las carpetas que faltan y que añade canciones una a una. |
+| Comprobar que el repositorio contiene todo lo necesario | Verificación manual: el repositorio incluye `pom.xml`, `src`, `README.md` y `.gitignore`, y `Main` crea `db/sqlite` y `out/` al ejecutarse, sin pasos previos. |
