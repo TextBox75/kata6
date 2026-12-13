@@ -16,7 +16,7 @@ import java.util.List;
 public class Main {
     static void main() throws SQLException, IOException {
         Files.createDirectories(Path.of("db", "sqlite"));
-        String url = "jdbc:sqlite:db/sqlte/miapp.db";
+        String url = "jdbc:sqlite:db/sqlite/miapp.db";
 
         try (SongStore store = new SqlSongStore(url, new SqliteDialect())) {
             store.store(List.of(
