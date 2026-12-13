@@ -46,7 +46,6 @@ El objetivo de esta kata es sustituir el origen de datos de una aplicación por 
 - **sqlite-jdbc** (`org.xerial`): driver JDBC de SQLite.
 - **Gson** (`com.google.code.gson`, 2.10 o superior): serialización JSON, necesaria la versión 2.10+ para soportar `record`.
 - **JUnit 5** (`org.junit.jupiter`): tests de verificación.
-- *(Opcional)* **mysql-connector-j** y **Docker Compose**: `docker-compose.yaml` levanta un MySQL y Adminer. Es un extra para probar otro adaptador SQL con `MySqlDialect`; no es necesario para ejecutar la kata con SQLite.
 
 SQLite no necesita instalar ningún servidor: el driver abre directamente el fichero `.db`.
 
@@ -67,7 +66,6 @@ SQLite no necesita instalar ningún servidor: el driver abre directamente el fic
 **Estructura del proyecto:**
 - `src/main/java/`: código fuente (puerto, adaptadores y `Main`).
 - `src/test/java/`: tests de verificación con JUnit 5 (`SqlTest`).
-- `docker-compose.yaml`: MySQL y Adminer (opcional).
 - `db/sqlite/`: carpeta donde se genera la base SQLite (no se versiona).
 - `out/`: carpeta donde se genera el JSON (no se versiona).
 
